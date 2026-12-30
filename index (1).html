@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<meta name="claude:search" content="A secret love message page. Tap the button and a heart fills with I love you in many languages, on a black background.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#000;--red:#ff3b4e;--pink:#ff8fa0;--ok:#3ddc84;--text:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:'Fira Code',ui-monospace,Menlo,monospace;overflow:hidden}
+#intro,#love{height:100%;display:flex;flex-direction:column;justify-content:center}
+#intro{box-sizing:border-box;padding:24px;max-width:460px;margin:auto;gap:18px;cursor:pointer}
+#intro p{margin:0;font-size:14px;line-height:1.5}
+button{font:700 15px 'Fira Code',ui-monospace,monospace;background:#a00025;color:var(--text);border:1px solid var(--red);padding:18px;cursor:pointer;animation:p 1.6s infinite}
+@keyframes p{50%{box-shadow:0 0 24px var(--red)}}
+#love{display:none;align-items:center;text-align:center;font-family:Arial,Helvetica,sans-serif}
+h1{margin:0;font-size:min(11.5vw,7vh,60px);color:var(--red);text-shadow:0 0 18px #ff3b4e99;text-transform:uppercase;line-height:1.1}
+h2{margin:6px 0 0;font-size:min(5.6vw,3.4vh,28px);color:var(--pink);text-transform:uppercase}
+canvas{margin-top:14px}
+#love::after{content:"";position:fixed;inset:-100%;pointer-events:none;background:linear-gradient(225deg,transparent 48.8%,rgba(0,0,0,.92) 50%,transparent 51.2%);animation:shade 3.5s linear 3s infinite both}
+@keyframes shade{from{transform:translate(40%,-40%)}to{transform:translate(-40%,40%)}}
+@media (prefers-reduced-motion:reduce){button{animation:none}#love::after{display:none}}
+</style>
+</head>
+<body>
+<div id="intro">
+<p style="font-size:22px;font-weight:700;color:var(--red)">Для Кати ❤️</p>
+<p style="color:var(--red)">[system] Запускаю сердце…</p>
+<p>[status] <b style="color:var(--ok)">ГОТОВО</b></p>
+<p><i>&gt; Секретное сообщение для тебя, открой его</i></p>
+<button>🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+<p style="opacity:.6">(или просто нажми в любом месте)</p>
+</div>
+<div id="love">
+<p style="margin:0 0 4px;font-size:16px;color:var(--red)">Катя</p>
+<h1>Я тебе кохаю</h1>
+<canvas role="img" aria-label="Сердце из слов «я тебя люблю» на разных языках"></canvas>
+</div>
+<div id="end" style="display:none;height:100%;box-sizing:border-box;padding:16px;align-items:center;justify-content:center;text-align:center;cursor:pointer;font:700 min(10vw,7vh)/1.35 Arial,Helvetica,sans-serif;color:var(--red);text-shadow:0 0 24px #ff3b4e99;text-transform:uppercase">Ты моя самая любимая, самая красивая, лучшая и прекрасная ❤️</div>
+<script>
+const W=['I love you','Je t’aime','Te amo','Ti amo','Ich liebe dich','Я тебя люблю','Я тебе кохаю','Ես քեզ սիրում եմ','我爱你','愛してる','사랑해','Σ’ αγαπώ','Seni seviyorum','Kocham cię','Eu te amo','Ik hou van jou','Jag älskar dig','Jeg elsker dig','Anh yêu em','ฉันรักคุณ','मैं तुमसे प्यार करता हूँ','Aku cinta kamu','أحبك','אני אוהב אותך','მიყვარხარ','Səni sevirəm','Te iubesc','Miluji tě','Szeretlek','Volim te','Mahal kita','Nakupenda','Aloha wau iā ʻoe','Men seni süyemin','Men seni sevaman','Дӯстат дорам','Обичам те','Minä rakastan sinua'];
+const c=document.querySelector('canvas'),g=c.getContext('2d');
+function inside(x,y,s){const r=s/2.35,u=(x-s/2)/r,v=1.25-(y-s*.02)/r;return (u*u+v*v-1)**3-u*u*v*v*v<=0}
+function show(){
+ intro.style.display='none';love.style.display='flex';
+ const s=Math.max(260,Math.min(innerWidth-8,innerHeight-document.querySelector('h1').offsetHeight-70,620)),d=devicePixelRatio||1;
+ c.width=c.height=s*d;c.style.width=c.style.height=s+'px';g.scale(d,d);
+ const f=Math.max(7,s/48),h=f*1.3,items=[],top=['Я тебя люблю','Ես քեզ սիրում եմ'];
+ const font=z=>`700 ${z}px Arial,Helvetica,sans-serif`;let i=0,row=0;
+ g.textBaseline='middle';g.textAlign='left';
+ for(let y=h/2;y<s;y+=h){
+  const head=row<5;let any=false;
+  for(let x=0;x<s;){
+   const list=head?top:W,tries=list.map((_,n)=>list[(i+n)%list.length]).concat('♥');
+   let ok=false;
+   for(const t of tries){
+    const z=head&&t!=='♥'?f*1.15:f;g.font=font(z);const w=g.measureText(t).width;
+    if([x,x+w/2,x+w].every(p=>inside(p,y,s))){
+     items.push({t,x,y,z,col:'#ff3b4e',dx:x+w/2-s/2,dy:y-s/2});
+     x+=w+f*.3;i+=head?1:7;ok=any=true;break;
+    }
+   }
+   if(!ok)x+=2;
+  }
+  if(any)row++;
+ }
+ const order=items.slice().sort(()=>Math.random()-.5);
+ for(const e of document.querySelectorAll('#love h1,#love p'))e.innerHTML=[...e.textContent].map(ch=>ch===' '?' ':'<span style="display:inline-block">'+ch+'</span>').join('');
+ const letters=[...document.querySelectorAll('#love span')];
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let start;
+ function frame(now){
+  start??=now;const t=calm?6:(now-start)/1000;
+  if(t>=15.5)return finish();
+  const o=Math.min(1,Math.max(0,(t-13)/2.5));
+  g.clearRect(0,0,s,s);letters.forEach((e,n)=>{e.style.opacity=t>n*4/letters.length?1-o:0;e.style.transform=`translate(${(e.offsetLeft+e.offsetWidth/2-innerWidth/2)*o*o*2}px,${-90*o*o}px)`});
+  
+  const count=Math.min(order.length,Math.ceil(order.length*t/5));
+  for(let n=0;n<count;n++){
+   const a=order[n],near=0;
+   g.font=font(a.z);g.fillStyle=a.col;g.globalAlpha=(1-o)*(1-near*.9);
+   g.fillText(a.t,a.x+a.dx*o*o*2,a.y+a.dy*o*o*2);
+  }
+  if(!calm)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+ if(calm)setTimeout(finish,8000);
+}
+function finish(){love.style.display='none';end.style.display='flex'}
+end.addEventListener('click',()=>{end.style.display='none';intro.style.display=''});
+intro.addEventListener('click',show);
+</script>
+</body>
+</html>
